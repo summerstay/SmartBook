@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+	<head>
+		<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+		<title>vuesence-book demo</title>
+
+		<script src="https://unpkg.com/vue@2.6.11/dist/vue.min.js"></script>
+		<!-- <script src="https://unpkg.com/@vuesence/book"></script> -->
+		<script src="https://unpkg.com/@vuesence/book@0.4.9/dist/vuesence-book.umd.min.js"></script>
+
+		<!-- <link rel="stylesheet" href="https://unpkg.com/@vuesence/book/src/css/default.css"> -->
+		<link rel="stylesheet" href="https://unpkg.com/@vuesence/book@0.4.9/src/css/default.css">
+		<!-- Use vuepress-style.css or google-style.css together with default.css -->
+		<!-- <link rel="stylesheet" href="https://unpkg.com/@vuesence/book/src/css/vuepress-style.css"> -->
+		<link rel="stylesheet" href="https://unpkg.com/@vuesence/book@0.4.9/src/css/vuepress-style.css">
+		<!-- <link rel="stylesheet" href="https://unpkg.com/@vuesence/book/src/css/google-style.css"> -->
+
+
+	</head>
+
+	<body>
+		<div id="app" class="app">
+			<vuesence-book
+				:article-lazy-load="true"
+				articlePath="pages/"
+				header-title="Vuesence Book"
+				:use-router="false"
+			/>
+		</div>
+	</body>
+
+	<script>
+		new Vue({ el: '#app' })
+	</script>
+	
+	<!-- Global site tag (gtag.js) - Google Analytics -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=UA-104782167-2"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+		gtag('config', 'UA-104782167-2');
+	</script>
+
+</html>

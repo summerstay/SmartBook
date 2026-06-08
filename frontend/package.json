@@ -1,0 +1,95 @@
+{
+  "name": "@vuesence/book",
+  "description": "Vue.js 2 based documentation system component",
+  "version": "0.6.4",
+  "private": false,
+  "main": "dist/vuesence-book.umd.js",
+  "module": "dist/vuesence-book.esm.js",
+  "unpkg": "dist/vuesence-book.umd.min.js",
+  "browser": {
+    "./sfc": "src/components/VuesenceBook.vue"
+  },
+  "homepage": "https://vuesence.github.io/vuesence-book/",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vuesence/vuesence-book.git"
+  },
+  "author": {
+    "name": "Ruslan Makarov",
+    "url": "https://altrusl.github.io/cv"
+  },
+  "keywords": [
+    "vue",
+    "book",
+    "documentation",
+    "documenting"
+  ],
+  "scripts": {
+    "dev": "vue-cli-service serve",
+    "lint": "vue-cli-service lint",
+    "build": "vue-cli-service build --target lib --name vuesence-book ./src/wrapper.js && npm run cp-all && npm run build-readme",
+    "cp:umd": "copyfiles -u 1 dist/vuesence-book.umd.min.js examples/browser/",
+    "cp:css": "copyfiles -u 1 src/css/* examples/browser/ && copyfiles src/css/* examples/nodejs/",
+    "cp:resources-to-browser-example": "copyfiles -u 1 -e public/index.html public/**/* examples/browser/",
+    "cp:resources-to-nodejs-example": "copyfiles -e public/index.html public/**/* examples/nodejs/",
+    "cp:resources-to-docs": "copyfiles -u 2 examples/browser/**/* docs/",
+    "cp-all": "npm-run-all -s cp:*",
+    "build-readme": "cat public/pages/README.part.top.md public/pages/example-nodejs.md public/pages/example-browser.md public/pages/features.md public/pages/playground.md public/pages/content-management.md public/pages/development.md > README.md"
+  },
+  "dependencies": {
+    "@vuesence/book": "^0.6.4",
+    "marked": "^4.0.10",
+    "serve": "^14.2.4",
+    "vue": "^2.6.10",
+    "vue-router": "^3.1.3"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.9.6",
+    "@babel/preset-env": "^7.9.6",
+    "@vue/cli-plugin-babel": "^4.4.4",
+    "@vue/cli-plugin-eslint": "^4.4.3",
+    "@vue/cli-service": "^4.4.3",
+    "babel-eslint": "^10.0.1",
+    "copyfiles": "^2.2.0",
+    "eslint": "^6.8.0",
+    "eslint-plugin-vue": "^6.2.2",
+    "npm-run-all": "^4.1.5",
+    "vue-template-compiler": "^2.6.10"
+  },
+  "eslintConfig": {
+    "root": true,
+    "env": {
+      "node": true
+    },
+    "extends": [
+      "plugin:vue/essential",
+      "eslint:recommended"
+    ],
+    "rules": {
+      "no-console": 0
+    },
+    "parserOptions": {
+      "parser": "babel-eslint"
+    }
+  },
+  "postcss": {
+    "plugins": {
+      "autoprefixer": {}
+    }
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions"
+  ],
+  "files": [
+    "dist/*",
+    "src/*",
+    "package.json",
+    "README.md",
+    "LICENSE  "
+  ]
+}

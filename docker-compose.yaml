@@ -1,0 +1,55 @@
+services:
+  smartbook-lite:
+    platform: linux/amd64
+
+    command: bash -c "python3 /code/main.py"
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: "arl/smartbook:cuda_12.8"
+
+    volumes:
+      - ${INPUT_DIR_PATH}:/var/spool/input/
+      - ${OUTPUT_DIR_PATH}:/var/spool/output/
+      - ${HUGGINGFACE_HUB}:/root/.cache/huggingface/hub/
+    
+    runtime: nvidia
+  
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - LOCAL_INPUT_DIR=${INPUT_DIR_PATH}
+      - GENERATION_MODEL="meta-llama/Llama-3.2-3B-Instruct"
+      - OPENAI_API=""
+      - OPENAI_BASE_URL=""
+      - HUGGINGFACE_API=""
+      - NIPRGPT_API=""
+      - ASKSAGE_API=""
+      - ASKSAGE_EMAIL=""
+      - USE_GPU=True
+      ########################## User defined parameters below: ##########################
+      - INPUT_DIR=/var/spool/input/demo/2022-03-02/
+      - OUTPUT_DIR=/var/spool/output/demo/2022-03-02/
+      - DATES="March 2, 2022"
+      ################
+      - MIN_CLUSTER=3
+      - RUN_CLUSTER=False
+      - CLUSTER_METHOD="reference" # emergent, reference
+      ################
+      - RUN_HEADLINE=False
+      ################
+      - RUN_QUESTION=True
+      - QUESTION_METHOD="input_phrases" # emergent, reference, input_phrases, input_questions
+      - INPUT_PHRASES="nationals evacuation" # separated by ,
+      - INPUT_QUESTIONS="Who is being evacuated? How many citizens are being evacuated?" # separated by ?
+      ################
+      - RUN_CLAIM=False
+      - RUN_SUMMARY=False
+      - RUN_FRONTEND=False
+    
+    ports:
+      - "8080:80"
+
+    #labels:
+    #  - gpu

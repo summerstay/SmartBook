@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBook</title>
+  <link rel="stylesheet" href="smartbook-viewer.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="smartbook-viewer.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="panel sidebar">
+      <div class="brand">
+        <p class="eyebrow">SmartBook</p>
+        <h1 id="brand-title">Strategic Report</h1>
+        <p id="brand-subtitle" class="subtitle">Select a strategic question to load its summary and grounded claims.</p>
+      </div>
+      <div id="nav" class="status">Loading table of contents...</div>
+    </aside>
+
+    <main class="panel content">
+      <div class="content-inner">
+        <section class="analysis-shell">
+          <div class="analysis-header">
+            <div>
+              <p class="eyebrow">Deeper Analysis</p>
+              <h2>Run deeper analysis</h2>
+              <p class="analysis-copy">Use the current report section as context and ask a follow-on question.</p>
+            </div>
+            <button id="analysis-toggle" class="toggle-button" type="button" aria-expanded="false">
+              Run deeper analysis
+            </button>
+          </div>
+
+          <div id="analysis-panel" class="analysis-panel" hidden>
+            <div class="analysis-options">
+              <button type="button" class="analysis-option" data-question="What assumptions does this report make?">
+                What assumptions does this report make?
+              </button>
+              <button type="button" class="analysis-option" data-question="What can we be sure of and what is still uncertain?">
+                What can we be sure of and what is still uncertain?
+              </button>
+              <button type="button" class="analysis-option" data-question="What is the broader situation and systems that caused this?">
+                What is the broader situation and systems that caused this?
+              </button>
+              <button type="button" class="analysis-option" data-question="What could cause this report section to have incorrect information or be misleading?">
+                What could cause this report section to have incorrect information or be misleading?
+              </button>
+              <button type="button" class="analysis-option" data-question="What can we infer about the near future, based on this report section?">
+                What can we infer about the near future, based on this report section?
+              </button>
+            </div>
+
+            <label class="custom-question" for="custom-question">
+              <span>Enter your own</span>
+              <input
+                id="custom-question"
+                type="text"
+                placeholder="Type a question and press Enter"
+                autocomplete="off"
+              >
+            </label>
+
+            <p id="analysis-status" class="analysis-status">Choose a prompt above or press Enter after typing your own question.</p>
+            <article id="analysis-answer" class="analysis-answer" hidden></article>
+          </div>
+        </section>
+
+        <div id="content" class="status">Loading SmartBook content...</div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

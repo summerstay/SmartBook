@@ -1,0 +1,34 @@
+﻿.DS_Store
+*/.DS_Store
+.venv/
+.vscode/
+env/
+examples/
+
+# Large model weights / downloaded ML artifacts
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.msgpack
+*.tar
+*.model
+
+# Cache directories
+.cache/
+
+# Runtime output
+output/
+*.err
+*.out
+
+# Python junk
+__pycache__/
+*.pyc
+
+# Extracted frontend archive / generated frontend artifacts
+frontend/arl-smartbook-frontend-*/
+frontend/**/*.paxheader
+frontend/**/*.data

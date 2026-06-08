@@ -1,0 +1,9 @@
+frontend/arl-smartbook-frontend-*
+input/
+output/
+local_viewer/
+SmartBook_architecture.png
+SmartBook_modules.png
+.git/
+.server.out
+.server.err

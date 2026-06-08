@@ -1,3 +1,0 @@
-transformers==4.25.1
-spacy==2.3.8
-newspaper3k

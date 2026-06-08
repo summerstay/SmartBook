@@ -1,0 +1,3 @@
+[submodule "frontend"]
+	path = frontend
+	url = git@gitlab.sitcore.net:smartbook/arl-smartbook-frontend.git

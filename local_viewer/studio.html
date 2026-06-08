@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBook Studio</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --panel: rgba(255, 251, 245, 0.92);
+      --panel-strong: #fffaf2;
+      --ink: #1d1a17;
+      --muted: #675f55;
+      --line: rgba(53, 41, 27, 0.12);
+      --accent: #0b5d7a;
+      --accent-soft: rgba(11, 93, 122, 0.08);
+      --accent-warm: #b24c28;
+      --danger: #8a2f16;
+      --shadow: 0 20px 40px rgba(34, 28, 20, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(178, 76, 40, 0.14), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(11, 93, 122, 0.12), transparent 30%),
+        linear-gradient(180deg, #f8f4ed 0%, #efe8dc 100%);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+      gap: 24px;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .sidebar, .content { padding: 22px; overflow: auto; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent-warm);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { margin: 0; font-family: Georgia, "Times New Roman", serif; }
+    h1 { font-size: 32px; line-height: 1; }
+    h2 { font-size: 26px; line-height: 1.1; }
+    h3 { font-size: 18px; line-height: 1.2; }
+    .subtitle { margin: 10px 0 0; color: var(--muted); line-height: 1.5; }
+
+    .stack { display: grid; gap: 18px; margin-top: 18px; }
+    .card {
+      padding: 18px;
+      border: 1px solid rgba(53, 41, 27, 0.08);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.58);
+    }
+
+    label { display: block; font-weight: 700; margin-bottom: 8px; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(53, 41, 27, 0.18);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea { min-height: 138px; resize: vertical; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(11, 93, 122, 0.18);
+      border-color: rgba(11, 93, 122, 0.36);
+    }
+
+    .row { display: grid; gap: 12px; }
+    .row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    button, .link-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border: 1px solid rgba(11, 93, 122, 0.18);
+      border-radius: 14px;
+      background: var(--panel-strong);
+      color: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, rgba(11, 93, 122, 0.16), rgba(178, 76, 40, 0.12));
+    }
+
+    button.stop-button {
+      color: var(--danger);
+      border-color: rgba(138, 47, 22, 0.22);
+    }
+
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .status { color: var(--muted); line-height: 1.5; }
+    .status.error { color: var(--danger); }
+    .status.success { color: #225f2e; }
+    .status.warning { color: #8a5a00; }
+
+    .doc-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .doc-count { color: var(--muted); font-size: 14px; }
+    .doc-list, .outline-list { display: grid; gap: 12px; }
+    .doc-item {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid rgba(53, 41, 27, 0.08);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.76);
+    }
+
+    .doc-head { display: flex; gap: 12px; align-items: flex-start; }
+    .doc-head input { width: auto; margin-top: 3px; }
+    .doc-meta { color: var(--muted); font-size: 14px; }
+    .doc-preview { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .topic-docs { margin: 12px 0 0; padding-left: 18px; color: var(--muted); }
+    .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .progress-shell {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid rgba(11, 93, 122, 0.16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .progress-meta { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 14px; }
+    .progress-track {
+      margin-top: 10px;
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(29, 26, 23, 0.08);
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0b5d7a, #b24c28);
+      transition: width 180ms ease;
+    }
+    .progress-copy { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; padding: 14px; }
+      .row.two { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="panel sidebar">
+      <p class="eyebrow">SmartBook Studio</p>
+      <h1>Generate and Review</h1>
+      <p class="subtitle">Set the analyst lens, choose source documents, generate draft topics and questions, edit them, then build the finished SmartBook.</p>
+
+      <div class="stack">
+        <section class="card">
+          <h3>Current Report</h3>
+          <p id="report-status" class="status">No report generated in this studio session yet.</p>
+          <div id="report-links" class="links"></div>
+        </section>
+
+        <section class="card">
+          <h3>Workflow</h3>
+          <p class="subtitle">1. Describe the analyst role and focus.</p>
+          <p class="subtitle">2. Load a dataset.</p>
+          <p class="subtitle">3. Pick the documents to use.</p>
+          <p class="subtitle">4. Review and edit topics and questions.</p>
+          <p class="subtitle">5. Build the final report.</p>
+        </section>
+      </div>
+    </aside>
+
+    <main class="panel content">
+      <section class="card">
+        <p class="eyebrow">Step 1</p>
+        <h2>Set The Analyst Lens</h2>
+        <p class="subtitle">Describe who this SmartBook is for and what matters most. These instructions will steer question generation, answer emphasis, and deeper analysis.</p>
+
+        <div class="row two" style="margin-top: 16px;">
+          <div>
+            <label for="analyst-role">Analyst role</label>
+            <input id="analyst-role" type="text" placeholder="Economic security analyst covering Russian sanctions">
+          </div>
+          <div>
+            <label for="analyst-focus">Area of focus</label>
+            <textarea id="analyst-focus" style="min-height: 108px;" placeholder="What actors, risks, decisions, regions, or implications should the SmartBook prioritize?"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top: 18px;">
+        <p class="eyebrow">Step 2</p>
+        <h2>Choose Source Documents</h2>
+        <p class="subtitle">Use a discovered dataset or enter a custom directory path on this machine.</p>
+
+        <div class="row two" style="margin-top: 16px;">
+          <div>
+            <label for="dataset-select">Discovered dataset</label>
+            <select id="dataset-select"></select>
+          </div>
+          <div>
+            <label for="dataset-path">Input directory path</label>
+            <input id="dataset-path" type="text" placeholder="C:\path\to\documents">
+          </div>
+        </div>
+
+        <div class="row two" style="margin-top: 12px;">
+          <div>
+            <label for="dates-label">Date label</label>
+            <input id="dates-label" type="text" placeholder="March 1 - March 14, 2022">
+          </div>
+          <div>
+            <label for="min-cluster">Minimum docs per topic</label>
+            <input id="min-cluster" type="number" min="1" value="3">
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top: 16px;">
+          <button id="load-documents" class="primary" type="button">Load Documents</button>
+        </div>
+        <p id="studio-status" class="status" style="margin-top: 14px;">Describe the analyst lens, then load a dataset to choose the source documents.</p>
+      </section>
+
+      <section id="documents-panel" class="card hidden" style="margin-top: 18px;">
+        <div class="doc-toolbar">
+          <input id="doc-search" type="text" placeholder="Filter documents by title or filename">
+          <button id="select-all" type="button">Select All</button>
+          <button id="select-none" type="button">Select None</button>
+          <span id="doc-count" class="doc-count"></span>
+        </div>
+        <div id="document-list" class="doc-list"></div>
+        <div class="controls" style="margin-top: 16px;">
+          <button id="generate-outline" class="primary" type="button">Generate Topics and Questions</button>
+        </div>
+        <div id="outline-progress" class="progress-shell hidden">
+          <div class="progress-meta">
+            <strong id="outline-progress-stage">Waiting to start</strong>
+            <span id="outline-progress-count">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="outline-progress-fill" class="progress-fill"></div>
+          </div>
+          <p id="outline-progress-copy" class="progress-copy"></p>
+          <div class="controls" style="margin-top: 10px;">
+            <button id="outline-stop" class="stop-button hidden" type="button" data-allow-while-busy="true">Stop Generating</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="outline-panel" class="card hidden" style="margin-top: 18px;">
+        <p class="eyebrow">Step 4</p>
+        <h2>Edit Topics and Questions</h2>
+        <p class="subtitle">Each question should be on its own line. Your edits here are used for answer generation.</p>
+        <div id="outline-list" class="outline-list" style="margin-top: 16px;"></div>
+        <div class="controls" style="margin-top: 18px;">
+          <button id="generate-report" class="primary" type="button">Generate Answers and Build SmartBook</button>
+        </div>
+        <div id="report-progress" class="progress-shell hidden">
+          <div class="progress-meta">
+            <strong id="report-progress-stage">Waiting to start</strong>
+            <span id="report-progress-count">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="report-progress-fill" class="progress-fill"></div>
+          </div>
+          <p id="report-progress-copy" class="progress-copy"></p>
+          <div class="controls" style="margin-top: 10px;">
+            <button id="report-stop" class="stop-button hidden" type="button" data-allow-while-busy="true">Stop Generating</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      documents: [],
+      outline: [],
+      busy: false,
+      pollTimer: null,
+      lastHandledJobId: 0,
+      clientId: (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : "client-" + Date.now() + "-" + Math.random().toString(16).slice(2)),
+      heartbeatTimer: null,
+      pendingReportTab: null,
+      queuedPhase: ""
+    };
+
+    const datasetSelect = document.getElementById("dataset-select");
+    const datasetPath = document.getElementById("dataset-path");
+    const datesLabel = document.getElementById("dates-label");
+    const minCluster = document.getElementById("min-cluster");
+    const analystRole = document.getElementById("analyst-role");
+    const analystFocus = document.getElementById("analyst-focus");
+    const studioStatus = document.getElementById("studio-status");
+    const reportStatus = document.getElementById("report-status");
+    const reportLinks = document.getElementById("report-links");
+    const documentsPanel = document.getElementById("documents-panel");
+    const documentList = document.getElementById("document-list");
+    const docSearch = document.getElementById("doc-search");
+    const docCount = document.getElementById("doc-count");
+    const outlinePanel = document.getElementById("outline-panel");
+    const outlineList = document.getElementById("outline-list");
+    const outlineProgress = document.getElementById("outline-progress");
+    const reportProgress = document.getElementById("report-progress");
+
+    function setBusy(isBusy, message) {
+      state.busy = isBusy;
+      document.querySelectorAll("button, input, select, textarea").forEach((node) => {
+        if (isBusy && node.dataset.allowWhileBusy === "true") {
+          node.disabled = false;
+          return;
+        }
+        node.disabled = isBusy;
+      });
+      if (message) {
+        setStatus(message, false);
+      }
+    }
+
+    function setStatus(message, isError, isSuccess, isWarning) {
+      studioStatus.textContent = message;
+      studioStatus.className = "status";
+      if (isError) {
+        studioStatus.classList.add("error");
+      } else if (isSuccess) {
+        studioStatus.classList.add("success");
+      } else if (isWarning) {
+        studioStatus.classList.add("warning");
+      }
+    }
+
+    function progressElements(phase) {
+      return {
+        shell: document.getElementById(phase + "-progress"),
+        stage: document.getElementById(phase + "-progress-stage"),
+        count: document.getElementById(phase + "-progress-count"),
+        fill: document.getElementById(phase + "-progress-fill"),
+        copy: document.getElementById(phase + "-progress-copy"),
+        stop: document.getElementById(phase + "-stop")
+      };
+    }
+
+    function hideProgress(phase) {
+      const ui = progressElements(phase);
+      ui.shell.classList.add("hidden");
+      ui.fill.style.width = "0%";
+      ui.count.textContent = "0%";
+      ui.stage.textContent = "Waiting to start";
+      ui.copy.textContent = "";
+      ui.stop.classList.add("hidden");
+      ui.stop.disabled = true;
+    }
+
+    function renderProgress(progress) {
+      if (!progress || !progress.phase) {
+        hideProgress("outline");
+        hideProgress("report");
+        return;
+      }
+
+      const activePhase = progress.phase;
+      ["outline", "report"].forEach((phase) => {
+        if (phase !== activePhase) {
+          hideProgress(phase);
+        }
+      });
+
+      const ui = progressElements(activePhase);
+      ui.shell.classList.remove("hidden");
+      ui.stage.textContent = progress.stage || progress.phase_label || "Working";
+      ui.count.textContent = Math.max(0, Math.min(100, progress.percent || 0)) + "%";
+      ui.fill.style.width = Math.max(0, Math.min(100, progress.percent || 0)) + "%";
+      ui.stop.classList.toggle("hidden", !progress.active);
+      ui.stop.disabled = !progress.active;
+
+      let copy = progress.message || "";
+      if (progress.total_steps) {
+        copy = (copy ? copy + " " : "") + "(" + Math.max(progress.current_step || 0, 0) + " of " + progress.total_steps + " steps)";
+      }
+      if ((progress.status === "failed" || progress.status === "stopped") && (progress.error || progress.message)) {
+        copy = progress.error || progress.message;
+      } else if (progress.status === "canceling") {
+        copy = progress.message || "Stopping the current generation task...";
+      } else if (progress.status === "failed" && progress.error) {
+        copy = progress.error;
+      }
+      ui.copy.textContent = copy;
+    }
+
+    function showQueuedProgress(phase, phaseLabel) {
+      state.queuedPhase = phase;
+      renderProgress({
+        phase: phase,
+        phase_label: phaseLabel,
+        active: true,
+        status: "running",
+        percent: 0,
+        current_step: 0,
+        total_steps: 0,
+        stage: "Queued",
+        message: "Starting..."
+      });
+    }
+
+    async function recoverStartedJob(expectedPhase) {
+      try {
+        const progress = await fetchProgress();
+        if (progress.phase === expectedPhase && progress.job_id !== 0) {
+          state.queuedPhase = "";
+          renderProgress(progress);
+          if (progress.active) {
+            setStatus("Generation is running. The initial request response was interrupted, but progress is still available.", false, false, true);
+          }
+          return true;
+        }
+      } catch (error) {
+      }
+      return false;
+    }
+
+    async function fetchProgress() {
+      const response = await fetch("/api/studio/progress");
+      return response.json();
+    }
+
+    function stopProgressPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    async function pollProgress(expectedPhase) {
+      const progress = await fetchProgress();
+      const waitingForQueuedPhase = state.queuedPhase === expectedPhase && progress.phase !== expectedPhase;
+      if (!waitingForQueuedPhase) {
+        renderProgress(progress);
+      }
+
+      if (progress.phase !== expectedPhase || progress.job_id === 0) {
+        return;
+      }
+
+      state.queuedPhase = "";
+
+      if (progress.active) {
+        return;
+      }
+
+      if (progress.job_id === state.lastHandledJobId) {
+        return;
+      }
+
+      state.lastHandledJobId = progress.job_id;
+      stopProgressPolling();
+      setBusy(false);
+
+      if (progress.status === "failed") {
+        markPendingReportTabStatus("SmartBook Generation Failed", progress.error || progress.message || "The job failed.");
+        setStatus(progress.error || progress.message || "The job failed.", true, false);
+        return;
+      }
+      if (progress.status === "stopped") {
+        markPendingReportTabStatus("SmartBook Generation Stopped", progress.message || "Generation stopped.");
+        setStatus(progress.message || "Generation stopped.", false, false);
+        return;
+      }
+
+      const result = progress.result || {};
+      if (expectedPhase === "outline") {
+        renderOutline(result.outline || []);
+        renderReport(result.report || null);
+      } else if (expectedPhase === "report") {
+        renderReport(result.report || null);
+        openGeneratedReport(result.report || null);
+      }
+      if (result.warning) {
+        setStatus(result.warning + " Topics and questions are ready to edit.", false, false, true);
+      } else {
+        setStatus(progress.message || "Completed.", false, true);
+      }
+    }
+
+    function startProgressPolling(expectedPhase) {
+      stopProgressPolling();
+      state.pollTimer = setInterval(() => {
+        pollProgress(expectedPhase).catch((error) => {
+          stopProgressPolling();
+          setBusy(false);
+          setStatus(error.message, true, false);
+        });
+      }, 1200);
+      pollProgress(expectedPhase).catch((error) => {
+        stopProgressPolling();
+        setBusy(false);
+        setStatus(error.message, true, false);
+      });
+    }
+
+    async function stopGeneration() {
+      try {
+        await postJson("/api/studio/stop", {});
+        setStatus("Stopping generation...", false, false);
+      } catch (error) {
+        setStatus(error.message, true, false);
+      }
+    }
+
+    function renderReport(report) {
+      reportLinks.innerHTML = "";
+      if (!report || !report.available) {
+        reportStatus.textContent = "No report generated in this studio session yet.";
+        return;
+      }
+
+      reportStatus.textContent = report.output_dir || "A SmartBook report is available.";
+      [
+        { href: report.report_url, label: "Open Report" },
+        report.pdf_url ? { href: report.pdf_url, label: report.pdf_name || "Open PDF" } : null,
+        report.docx_url ? { href: report.docx_url, label: report.docx_name || "Open DOCX" } : null
+      ].filter(Boolean).forEach((item) => {
+        const link = document.createElement("a");
+        link.className = "link-button";
+        link.href = item.href;
+        link.textContent = item.label;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        reportLinks.appendChild(link);
+      });
+    }
+
+    function openGeneratedReport(report) {
+      if (!report || !report.available || !report.report_url) {
+        return;
+      }
+      if (state.pendingReportTab && !state.pendingReportTab.closed) {
+        state.pendingReportTab.location = report.report_url;
+        state.pendingReportTab.focus();
+        state.pendingReportTab = null;
+        return;
+      }
+      window.open(report.report_url, "_blank", "noopener,noreferrer");
+    }
+
+    function prepareReportTab() {
+      try {
+        const tab = window.open("", "_blank");
+        if (!tab) {
+          state.pendingReportTab = null;
+          return;
+        }
+        tab.document.title = "SmartBook Report";
+        tab.document.body.innerHTML = "<p style=\"font-family: sans-serif; padding: 24px;\">Generating SmartBook report...</p>";
+        state.pendingReportTab = tab;
+        try {
+          tab.blur();
+          window.focus();
+          setTimeout(() => {
+            try {
+              window.focus();
+            } catch (error) {
+            }
+          }, 50);
+        } catch (error) {
+        }
+      } catch (error) {
+        state.pendingReportTab = null;
+      }
+    }
+
+    function markPendingReportTabStatus(title, message) {
+      if (!state.pendingReportTab || state.pendingReportTab.closed) {
+        state.pendingReportTab = null;
+        return;
+      }
+      try {
+        state.pendingReportTab.document.title = title;
+        state.pendingReportTab.document.body.innerHTML =
+          "<div style=\"font-family: sans-serif; padding: 24px; line-height: 1.5;\">" +
+          "<h2 style=\"margin-top: 0;\">" + title + "</h2>" +
+          "<p>" + message + "</p>" +
+          "<p>Return to the SmartBook Studio tab for details.</p>" +
+          "</div>";
+      } catch (error) {
+      }
+      state.pendingReportTab = null;
+    }
+
+    function cleanupPendingReportTab() {
+      if (state.pendingReportTab && !state.pendingReportTab.closed) {
+        try {
+          state.pendingReportTab.close();
+        } catch (error) {
+        }
+      }
+      state.pendingReportTab = null;
+    }
+
+    function populateDatasets(datasets, defaultInputDir) {
+      datasetSelect.innerHTML = "";
+      if (!datasets.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No datasets discovered under input/";
+        datasetSelect.appendChild(option);
+      } else {
+        datasets.forEach((dataset) => {
+          const option = document.createElement("option");
+          option.value = dataset.path;
+          option.textContent = dataset.label + " (" + dataset.count + ")";
+          if (defaultInputDir && dataset.path === defaultInputDir) {
+            option.selected = true;
+          }
+          datasetSelect.appendChild(option);
+        });
+      }
+
+      if (!datasetPath.value) {
+        datasetPath.value = defaultInputDir || datasetSelect.value || "";
+      }
+    }
+
+    function visibleDocuments() {
+      const query = docSearch.value.trim().toLowerCase();
+      return Array.from(documentList.children).filter((node) => {
+        const haystack = (node.dataset.search || "").toLowerCase();
+        const matches = !query || haystack.includes(query);
+        node.classList.toggle("hidden", !matches);
+        return matches;
+      });
+    }
+
+    function updateDocCount() {
+      const selected = documentList.querySelectorAll('input[type="checkbox"]:checked').length;
+      const total = state.documents.length;
+      docCount.textContent = selected + " selected / " + total + " total";
+    }
+
+    function renderDocuments(documents, selectedIds) {
+      state.documents = documents;
+      documentList.innerHTML = "";
+      const selected = new Set((selectedIds && selectedIds.length ? selectedIds : documents.map((item) => item.id)));
+
+      documents.forEach((doc) => {
+        const wrap = document.createElement("label");
+        wrap.className = "doc-item";
+        wrap.dataset.search = [doc.title, doc.filename, doc.date_published, doc.preview].join(" ");
+
+        const head = document.createElement("div");
+        head.className = "doc-head";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = doc.id;
+        checkbox.checked = selected.has(doc.id);
+        checkbox.addEventListener("change", updateDocCount);
+
+        const text = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = doc.title || doc.filename;
+        const meta = document.createElement("div");
+        meta.className = "doc-meta";
+        meta.textContent = [doc.filename, doc.date_published].filter(Boolean).join(" | ");
+        text.appendChild(title);
+        text.appendChild(meta);
+
+        head.appendChild(checkbox);
+        head.appendChild(text);
+
+        const preview = document.createElement("p");
+        preview.className = "doc-preview";
+        preview.textContent = doc.preview || "No preview available.";
+
+        wrap.appendChild(head);
+        wrap.appendChild(preview);
+        documentList.appendChild(wrap);
+      });
+
+      documentsPanel.classList.remove("hidden");
+      visibleDocuments();
+      updateDocCount();
+    }
+
+    function renderOutline(outline) {
+      state.outline = outline;
+      outlineList.innerHTML = "";
+
+      outline.forEach((topic, index) => {
+        const card = document.createElement("section");
+        card.className = "card";
+        card.dataset.clusterId = topic.cluster_id;
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Topic " + (index + 1) + " (" + topic.article_count + " docs)";
+
+        const titleLabel = document.createElement("label");
+        titleLabel.textContent = "Topic title";
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.value = topic.cluster_headline || "";
+        titleInput.dataset.role = "headline";
+
+        const questionLabel = document.createElement("label");
+        questionLabel.style.marginTop = "12px";
+        questionLabel.textContent = "Questions, one per line";
+        const questionInput = document.createElement("textarea");
+        questionInput.value = (topic.questions || []).join("\n");
+        questionInput.dataset.role = "questions";
+
+        const docs = document.createElement("ul");
+        docs.className = "topic-docs";
+        (topic.documents || []).forEach((doc) => {
+          const item = document.createElement("li");
+          item.textContent = doc.title || doc.id;
+          docs.appendChild(item);
+        });
+
+        card.appendChild(heading);
+        card.appendChild(titleLabel);
+        card.appendChild(titleInput);
+        card.appendChild(questionLabel);
+        card.appendChild(questionInput);
+        card.appendChild(docs);
+        outlineList.appendChild(card);
+      });
+
+      outlinePanel.classList.remove("hidden");
+    }
+
+    function collectSelectedDocuments() {
+      return Array.from(documentList.querySelectorAll('input[type="checkbox"]:checked')).map((node) => node.value);
+    }
+
+    function collectOutline() {
+      return Array.from(outlineList.children).map((card) => {
+        const headline = card.querySelector('[data-role="headline"]').value;
+        const questions = card.querySelector('[data-role="questions"]').value.split(/\r?\n/);
+        return {
+          cluster_id: card.dataset.clusterId,
+          cluster_headline: headline,
+          questions: questions
+        };
+      });
+    }
+
+    function collectAnalystProfile() {
+      return {
+        analyst_role: analystRole.value.trim(),
+        analyst_focus: analystFocus.value.trim()
+      };
+    }
+
+    async function postJson(url, payload) {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Request failed.");
+      }
+      return data;
+    }
+
+    async function registerClient() {
+      await postJson("/api/studio/register-client", { client_id: state.clientId });
+    }
+
+    async function heartbeatClient() {
+      await postJson("/api/studio/heartbeat", { client_id: state.clientId });
+    }
+
+    function releaseClient() {
+      const payload = JSON.stringify({ client_id: state.clientId });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon("/api/studio/release-client", new Blob([payload], { type: "application/json" }));
+        return;
+      }
+
+      try {
+        fetch("/api/studio/release-client", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true
+        });
+      } catch (error) {
+      }
+    }
+
+    function startHeartbeatLoop() {
+      stopHeartbeatLoop();
+      state.heartbeatTimer = setInterval(() => {
+        heartbeatClient().catch(() => {
+        });
+      }, 4000);
+    }
+
+    function stopHeartbeatLoop() {
+      if (state.heartbeatTimer) {
+        clearInterval(state.heartbeatTimer);
+        state.heartbeatTimer = null;
+      }
+    }
+
+    async function loadBootstrap() {
+      const response = await fetch("/api/studio/bootstrap");
+      const data = await response.json();
+      populateDatasets(data.datasets || [], data.default_input_dir || "");
+      renderReport(data.report || null);
+
+      if (data.session) {
+        datasetPath.value = data.session.input_dir || datasetPath.value;
+        datesLabel.value = data.session.dates_label || "";
+        minCluster.value = data.session.min_cluster || 3;
+        analystRole.value = data.session.analyst_role || "";
+        analystFocus.value = data.session.analyst_focus || "";
+        if (datasetPath.value.trim()) {
+          const docs = await postJson("/api/studio/documents", { input_dir: datasetPath.value });
+          renderDocuments(docs.documents || [], data.session.selected_documents || []);
+        }
+        if (data.session.outline && data.session.outline.length) {
+          renderOutline(data.session.outline);
+        }
+        if (data.session.warning) {
+          setStatus(data.session.warning, false, false, true);
+        } else {
+          setStatus("Studio session restored.", false, true);
+        }
+      }
+
+      const progress = await fetchProgress();
+      renderProgress(progress);
+      if (progress.active && progress.phase) {
+        setBusy(true, progress.message || progress.phase_label || "Working...");
+        startProgressPolling(progress.phase);
+      }
+    }
+
+    async function initializeStudio() {
+      await registerClient();
+      startHeartbeatLoop();
+      await loadBootstrap();
+    }
+
+    document.getElementById("load-documents").addEventListener("click", async () => {
+      try {
+        setBusy(true, "Loading documents...");
+        const data = await postJson("/api/studio/documents", { input_dir: datasetPath.value.trim() || datasetSelect.value });
+        datasetPath.value = data.input_dir;
+        if (!datesLabel.value.trim()) {
+          datesLabel.value = data.input_dir.split(/[\\/]/).pop();
+        }
+        renderDocuments(data.documents || [], null);
+        setStatus("Documents loaded. Select the source articles to use.", false, true);
+      } catch (error) {
+        setStatus(error.message, true, false);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    document.getElementById("select-all").addEventListener("click", () => {
+      visibleDocuments().forEach((node) => {
+        const checkbox = node.querySelector('input[type="checkbox"]');
+        checkbox.checked = true;
+      });
+      updateDocCount();
+    });
+
+    document.getElementById("select-none").addEventListener("click", () => {
+      visibleDocuments().forEach((node) => {
+        const checkbox = node.querySelector('input[type="checkbox"]');
+        checkbox.checked = false;
+      });
+      updateDocCount();
+    });
+
+    docSearch.addEventListener("input", () => {
+      visibleDocuments();
+      updateDocCount();
+    });
+
+    datasetSelect.addEventListener("change", () => {
+      datasetPath.value = datasetSelect.value;
+    });
+
+    document.getElementById("generate-outline").addEventListener("click", async () => {
+      try {
+        setBusy(true, "Generating topics and questions. This can take several minutes...");
+        const selectedDocuments = collectSelectedDocuments();
+        await postJson("/api/studio/generate-outline", {
+          input_dir: datasetPath.value.trim() || datasetSelect.value,
+          selected_documents: selectedDocuments,
+          dates_label: datesLabel.value.trim(),
+          min_cluster: Number(minCluster.value || 3),
+          ...collectAnalystProfile()
+        });
+        setStatus("Generating topics and questions...", false, false);
+        startProgressPolling("outline");
+      } catch (error) {
+        setStatus(error.message, true, false);
+        setBusy(false);
+      }
+    });
+
+    document.getElementById("generate-report").addEventListener("click", async () => {
+      try {
+        showQueuedProgress("report", "Generating answers and building the report");
+        prepareReportTab();
+        setBusy(true, "Generating answers and building the SmartBook. This can take several minutes...");
+        startProgressPolling("report");
+        await postJson("/api/studio/generate-report", {
+          outline: collectOutline(),
+          dates_label: datesLabel.value.trim(),
+          ...collectAnalystProfile()
+        });
+        setStatus("Generating answers and building the SmartBook. The report will open in a new tab when it is ready.", false, false);
+      } catch (error) {
+        const recovered = await recoverStartedJob("report");
+        if (recovered) {
+          return;
+        }
+        state.queuedPhase = "";
+        stopProgressPolling();
+        hideProgress("report");
+        if (error.message === "Failed to fetch") {
+          markPendingReportTabStatus("SmartBook Generation Failed", "The SmartBook Studio server is not reachable. Relaunch the interactive viewer and try again.");
+          setStatus("The SmartBook Studio server is not reachable. Relaunch the interactive viewer and try again.", true, false);
+        } else {
+          markPendingReportTabStatus("SmartBook Generation Failed", error.message);
+          setStatus(error.message, true, false);
+        }
+        setBusy(false);
+      }
+    });
+
+    document.getElementById("outline-stop").addEventListener("click", stopGeneration);
+    document.getElementById("report-stop").addEventListener("click", stopGeneration);
+
+    window.addEventListener("pagehide", () => {
+      stopHeartbeatLoop();
+      releaseClient();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      stopHeartbeatLoop();
+      releaseClient();
+    });
+
+    initializeStudio().catch((error) => {
+      setStatus(error.message, true, false);
+    });
+  </script>
+</body>
+</html>

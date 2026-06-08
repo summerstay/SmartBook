@@ -1,0 +1,16 @@
+scikit-learn==1.7.1
+nltk==3.9.1
+numpy==2.2.6
+torch==2.8.0
+transformers==4.56.1
+spacy==3.8.7
+newspaper3k==0.2.8
+lxml_html_clean==0.4.2
+backoff==2.2.1
+sentence-transformers==5.1.0
+tokenizers==0.22.0
+openai==1.97.0
+sentencepiece==0.2.1
+asksageclient==1.41
+markdown-pdf==1.9
+pdf2docx==0.5.8
